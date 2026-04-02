@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>百工百業 LINE OA商業轉換規劃顧問助手 - TONY 老師專屬工具</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Marked.js for Markdown parsing -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        line: '#06C755',
+                        'line-dark': '#05a546',
+                        'line-light': '#e6f9ed',
+                        'pro': '#6b21a8',
+                        'pro-light': '#f3e8ff'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Markdown Styles */
+        .prose h2 { font-size: 1.5rem; font-weight: bold; color: #1f2937; margin-top: 1.5rem; margin-bottom: 0.75rem; border-bottom: 2px solid #e5e7eb; padding-bottom: 0.5rem; }
+        .prose h3 { font-size: 1.25rem; font-weight: bold; color: #374151; margin-top: 1rem; margin-bottom: 0.5rem; }
+        .prose p { margin-bottom: 1rem; line-height: 1.6; color: #4b5563; }
+        .prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1rem; color: #4b5563; }
+        .prose li { margin-bottom: 0.25rem; }
+        .prose strong { color: #111827; font-weight: 600; }
+        
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #06C755;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Markdown Table Styles Fix for Tailwind Reset */
+        .prose table { width: 100%; border-collapse: collapse; margin-top: 1rem; margin-bottom: 1.5rem; text-align: left; }
+        .prose th, .prose td { border: 1px solid #d1d5db; padding: 0.75rem; }
+        .prose th { background-color: #f3f4f6; font-weight: bold; color: #374151; }
+        .prose tr:nth-child(even) { background-color: #f9fafb; }
+        
+        /* History Item Hover */
+        .history-item:hover { background-color: #e6f9ed; border-color: #06C755; }
+
+        /* Custom Scrollbar for Modals */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col">
+
+    <!-- API Key Input Section (No Print) -->
+    <div class="bg-slate-800 text-white p-4 no-print shadow-md z-50 sticky top-0">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-key text-line"></i>
+                <span class="font-medium">系統設定：Gemini 2.5 Pro 引擎</span>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+                <input type="password" id="apiKeyInput" placeholder="請輸入您的 Gemini API Key" 
+                    class="w-full sm:w-80 px-3 py-1.5 rounded text-gray-800 focus:outline-none focus:ring-2 focus:ring-line">
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="saveApiKey()" class="w-full sm:w-auto bg-line hover:bg-line-dark text-white px-4 py-1.5 rounded transition-colors font-medium">
+                        儲存金鑰
+                    </button>
+                    <button onclick="clearApiKey()" class="w-full sm:w-auto bg-gray-600 hover:bg-gray-500 text-white px-4 py-1.5 rounded transition-colors">
+                        清除
+                    </button>
+                </div>
+            </div>
+            <div class="text-sm text-gray-300">
+                沒有 API Key？ <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-line hover:underline font-bold">點此免費申請</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Logo & TONY Profile Icon -->
+    <header class="bg-white shadow-sm no-print relative z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Left: Logo and Title -->
+            <div class="flex items-center gap-3 md:gap-4">
+                <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="Logo" class="h-12 md:h-16 object-contain">
+                <div>
+                    <h1 class="text-lg md:text-2xl font-bold text-gray-800 leading-tight">百工百業 LINE OA商業轉換規劃顧問助手</h1>
+                    <p class="text-xs md:text-sm text-gray-500 hidden sm:block mt-1">將技術設定升級為「行業型客戶經營系統規劃」</p>
+                </div>
+            </div>
+            
+            <!-- Right: TONY 顧問 Profile Button -->
+            <button onclick="openProfileModal()" class="flex items-center gap-2 bg-white hover:bg-gray-50 border border-gray-200 p-1.5 md:px-3 md:py-2 rounded-full md:rounded-lg shadow-sm transition-all group">
+                <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="TONY 顧問" class="w-9 h-9 md:w-10 md:h-10 rounded-full object-cover border border-line group-hover:ring-2 group-hover:ring-line-light">
+                <div class="hidden md:block text-left pr-1">
+                    <div class="text-sm font-bold text-gray-800 leading-none mb-1.5">TONY 顧問</div>
+                    <div class="text-[11px] text-line leading-none font-medium">查看簡介 <i class="fa-solid fa-arrow-up-right-from-square ml-0.5"></i></div>
+                </div>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 w-full flex flex-col lg:flex-row gap-8">
+        
+        <!-- Left Column: Form & History -->
+        <div class="w-full lg:w-1/3 flex flex-col gap-6 no-print">
+            
+            <!-- History Record Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 no-print">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-md font-bold text-gray-800 border-l-4 border-line pl-2">歷史提案紀錄</h3>
+                    <span class="text-xs text-gray-500" id="historyCount">0 筆</span>
+                </div>
+                <div id="historyList" class="space-y-2 max-h-[200px] overflow-y-auto pr-1 custom-scrollbar">
+                    <p class="text-sm text-gray-400 italic text-center py-4">尚無紀錄</p>
+                </div>
+            </div>
+
+            <!-- Input Form Card -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 relative">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 border-l-4 border-line pl-2">1. 企業現況與需求評估</h3>
+                
+                <form id="consultForm" class="space-y-4">
+                    <!-- 產業類型 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">產業類型 <span class="text-red-500">*</span></label>
+                        <select id="industry" required onchange="toggleOtherIndustry()" class="w-full border border-gray-300 rounded p-2 focus:ring-line focus:border-line mb-2">
+                            <option value="">請選擇產業...</option>
+                            <option value="餐飲業">餐飲業 (餐廳、咖啡廳、手搖飲)</option>
+                            <option value="零售業">零售業 (服飾、花店、水果店)</option>
+                            <option value="美容美髮">美容美髮 (美髮、美甲、SPA)</option>
+                            <option value="教育培訓">教育培訓 (補習班、才藝班)</option>
+                            <option value="顧問服務">顧問服務 (企管顧問、設計公司)</option>
+                            <option value="房仲仲介">房仲仲介 (房屋買賣、租賃)</option>
+                            <option value="壽險保險">壽險保險 (保險業務團隊)</option>
+                            <option value="醫療健康">醫療健康 (診所、藥局、中藥行)</option>
+                            <option value="旅宿觀光">旅宿觀光 (民宿、飯店、旅行社)</option>
+                            <option value="維修到府服務">維修到府服務 (水電、清潔、洗衣)</option>
+                            <option value="製造 / B2B 服務">製造 / B2B 服務</option>
+                            <option value="其他">其他百工百業 (自行填寫)</option>
+                        </select>
+                        <!-- 其他產業自填欄位 -->
+                        <div id="otherIndustryContainer" class="hidden">
+                            <input type="text" id="otherIndustry" placeholder="請輸入產業類型名稱" class="w-full border border-dashed border-gray-400 bg-gray-50 rounded p-2 focus:ring-line focus:border-line">
+                        </div>
+                    </div>
+
+                    <!-- 品牌名稱 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">真實品牌/店家名稱 <span class="text-red-500">*</span></label>
+                        <input type="text" id="brandName" required placeholder="例如：星巴克 (將連網搜尋真實資訊)" class="w-full border border-gray-300 rounded p-2 focus:ring-line focus:border-line">
+                        <p class="text-xs text-gray-500 mt-1"><i class="fa-solid fa-earth-americas text-line"></i> 系統將自動連網搜尋此品牌，擷取真實情報。</p>
+                    </div>
+
+                    <!-- 商業模式 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">商業模式</label>
+                        <select id="businessModel" class="w-full border border-gray-300 rounded p-2 focus:ring-line focus:border-line">
+                            <option value="實體門市為主 (B2C)">實體門市為主 (B2C)</option>
+                            <option value="純線上服務/電商 (B2C)">純線上服務/電商 (B2C)</option>
+                            <option value="企業對企業 (B2B)">企業對企業 (B2B)</option>
+                            <option value="個人專業服務 (如業務、教練)">個人專業服務 (如業務、教練)</option>
+                        </select>
+                    </div>
+
+                    <!-- 【Pro 升級】進階策略設定區塊 -->
+                    <div class="bg-pro-light p-4 rounded-lg border border-purple-200 shadow-sm mt-6">
+                        <label class="block text-sm font-bold text-pro mb-3">
+                            <i class="fa-solid fa-chess-knight mr-1"></i> 👑 進階策略設定 (Pro 級深度分析)
+                        </label>
+
+                        <!-- 首要商業目標 -->
+                        <div class="mb-3">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">🎯 現階段首要商業目標</label>
+                            <select id="mainGoal" class="w-full border border-gray-300 rounded p-2 text-sm focus:ring-pro focus:border-pro">
+                                <option value="導流實體門市與預約">導流實體門市與預約</option>
+                                <option value="提升線上結帳與客單價">提升線上結帳與客單價</option>
+                                <option value="降低客服人力成本">降低客服人力成本 (自動化導向)</option>
+                                <option value="深耕會員與熟客經營">深耕會員與熟客經營 (忠誠度導向)</option>
+                                <option value="名單收集與潛在客戶開發">名單收集與潛在客戶開發 (B2B/高單價)</option>
+                            </select>
+                        </div>
+
+                        <!-- 品牌語氣 -->
+                        <div class="mb-3">
+                            <label class="block text-xs font-medium text-gray-700 mb-1">🎭 品牌人設與對話語氣</label>
+                            <select id="brandTone" class="w-full border border-gray-300 rounded p-2 text-sm focus:ring-pro focus:border-pro">
+                                <option value="熱情親切">熱情親切 (如朋友般、有溫度)</option>
+                                <option value="專業嚴謹">專業嚴謹 (具權威感、值得信賴)</option>
+                                <option value="幽默逗趣">幽默逗趣 (活潑、愛開玩笑、網路梗)</option>
+                                <option value="高端奢華">高端奢華 (優雅、距離感、尊榮服務)</option>
+                                <option value="溫柔療癒">溫柔療癒 (同理心、安定感、無壓力)</option>
+                            </select>
+                        </div>
+
+                        <!-- TA 輪廓 -->
+                        <div>
+                            <label class="block text-xs font-medium text-gray-700 mb-1">👥 目標客群 (TA) 輪廓描述</label>
+                            <input type="text" id="targetAudience" placeholder="例如：25-35歲粉領族、重視CP值、區域在地客..." class="w-full border border-gray-300 rounded p-2 text-sm focus:ring-pro focus:border-pro">
+                        </div>
+                    </div>
+
+                    <!-- 圖文選單設計風格 -->
+                    <div class="mt-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">圖文選單設計風格 <span class="text-xs text-gray-500">(TONY 顧問嚴選)</span></label>
+                        <select id="designStyle" class="w-full border border-gray-300 rounded p-2 focus:ring-line focus:border-line">
+                            <option value="專業簡潔風">1️⃣ 專業簡潔風 (色彩: 藍灰/白/低飽和 | 適用: 顧問/教育/B2B)</option>
+                            <option value="商業活潑風">2️⃣ 商業活潑風 (色彩: 亮色系/高對比 | 適用: 餐飲/零售/美業)</option>
+                            <option value="高端質感風">3️⃣ 高端質感風 (色彩: 黑/金/深色系 | 適用: 高單價服務/品牌)</option>
+                            <option value="溫暖生活風">4️⃣ 溫暖生活風 (色彩: 米色/大地色 | 適用: 親子/健康/手作)</option>
+                        </select>
+                    </div>
+
+                    <!-- 核心需求勾選 -->
+                    <div class="bg-white p-3 rounded-lg border border-gray-200 shadow-sm mt-4">
+                        <label class="block text-sm font-medium text-gray-800 mb-1">
+                            <i class="fa-solid fa-list-check text-line mr-1"></i> 希望在 LINE OA 建立哪些功能？ (可複選)
+                        </label>
+                        <p class="text-xs text-gray-500 mb-3">請選擇您希望提供給客戶的數位工具或服務。</p>
+
+                        <!-- 類別 1：服務與自動化 -->
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded inline-block mb-2">服務與自動化</span>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="線上預約/排位" class="text-line focus:ring-line rounded"> <span>線上預約/排位</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="客服分流/常見問題(FAQ)" class="text-line focus:ring-line rounded"> <span>自動客服/FAQ</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="表單報價/詢價" class="text-line focus:ring-line rounded"> <span>表單報價/詢價</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="維修報修/進度查詢" class="text-line focus:ring-line rounded"> <span>報修/進度查詢</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 類別 2：行銷與導購 -->
+                        <div class="mb-3">
+                            <span class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded inline-block mb-2">行銷與導購</span>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="最新活動/促銷推播" class="text-line focus:ring-line rounded"> <span>活動促銷推播</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="型錄展示/作品集" class="text-line focus:ring-line rounded"> <span>型錄展示/作品集</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="線上點餐/購物" class="text-line focus:ring-line rounded"> <span>線上點餐/購物</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="發送優惠券/抽獎" class="text-line focus:ring-line rounded"> <span>優惠券/抽獎</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- 類別 3：會員與回流 -->
+                        <div class="mb-2">
+                            <span class="text-xs font-bold text-gray-600 bg-gray-100 px-2 py-1 rounded inline-block mb-2">會員與回流</span>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="數位集點卡" class="text-line focus:ring-line rounded"> <span>數位集點卡</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="會員分眾貼標籤" class="text-line focus:ring-line rounded"> <span>會員分眾貼標籤</span>
+                                </label>
+                                <label class="flex items-center space-x-2 bg-gray-50 p-2 rounded cursor-pointer hover:bg-line-light transition border border-transparent hover:border-line">
+                                    <input type="checkbox" name="needs" value="售後關懷/提醒回購" class="text-line focus:ring-line rounded"> <span>售後關懷/提醒</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- 其他需求自填 -->
+                        <div class="mt-3">
+                            <input type="text" id="otherNeeds" placeholder="其他未列出的專屬功能需求..." class="w-full border border-dashed border-gray-300 bg-gray-50 rounded p-2 text-sm focus:ring-line focus:border-line">
+                        </div>
+                    </div>
+
+                    <!-- 目前痛點 -->
+                    <div class="bg-red-50 p-4 rounded-lg border border-red-100 shadow-sm mt-4">
+                        <label class="block text-sm font-medium text-red-800 mb-1">
+                            <i class="fa-solid fa-face-frown text-red-500 mr-1"></i> 您目前經營上的「最大痛點」是什麼？
+                        </label>
+                        <p class="text-xs text-red-600 mb-2 font-medium">💡 這裡不用寫功能，請寫出您「人員、業績或客戶管理」上最頭痛的抱怨。</p>
+                        <textarea id="painPoints" rows="4" placeholder="例如：&#10;- 客服每天都在回覆一樣的問題，人力吃緊&#10;- 客人來過一次就不來了，很難養成回頭客&#10;- 辦活動發了推播但轉換率很低，常常被封鎖" class="w-full border border-red-200 rounded p-2 focus:ring-red-400 focus:border-red-400 text-sm bg-white"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full bg-line hover:bg-line-dark text-white font-bold py-3 px-4 rounded-lg shadow transition-all flex justify-center items-center gap-2 mt-4">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 
+                        啟動全網搜尋與顧問深度分析
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Column: Output / Report Area -->
+        <div class="w-full lg:w-2/3">
+            
+            <!-- Default Empty State -->
+            <div id="emptyState" class="h-full flex flex-col items-center justify-center bg-white rounded-xl shadow-sm border border-gray-100 p-10 text-center no-print min-h-[500px]">
+                <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="Logo" class="h-24 opacity-20 mb-6 grayscale">
+                <h3 class="text-xl font-bold text-gray-400 mb-2">等待產出建置規劃書</h3>
+                <p class="text-gray-400 max-w-sm">請填寫左側的企業現況表單，AI 顧問將自動上網搜尋該企業真實情報，為您生成專屬的 LINE OA 定位與規劃。</p>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="hidden h-full flex flex-col items-center justify-center bg-white rounded-xl shadow-sm border border-gray-100 p-10 min-h-[500px]">
+                <div class="loader mb-4"></div>
+                <h3 class="text-lg font-bold text-gray-700 animate-pulse">TONY 顧問情報檢索與深度邏輯推演中...</h3>
+                <p class="text-sm text-gray-500 mt-2">正在調用 Gemini 2.5 Pro 引擎，為您量身打造高含金量顧問報告</p>
+            </div>
+
+            <!-- Result Report Area -->
+            <div id="resultState" class="hidden bg-white rounded-xl shadow-sm border border-gray-100">
+                
+                <!-- Action Bar -->
+                <div class="bg-gray-50 border-b border-gray-100 p-4 flex flex-wrap justify-between items-center rounded-t-xl sticky top-[72px] z-40 gap-2">
+                    <h3 class="font-bold text-gray-800"><i class="fa-regular fa-file-lines text-line mr-2"></i>LINE OA 商業轉換規劃提案書</h3>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="copyReport()" class="px-3 py-1.5 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 text-sm flex items-center gap-1 transition">
+                            <i class="fa-regular fa-copy"></i> 複製內容
+                        </button>
+                        <button onclick="exportToWord()" class="px-3 py-1.5 bg-[#2b579a] text-white rounded hover:bg-blue-800 text-sm flex items-center gap-1 transition shadow-sm">
+                            <i class="fa-solid fa-file-word"></i> 匯出 Word 企劃書
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Report Content -->
+                <div class="p-8">
+                    <!-- Report Header -->
+                    <div class="border-b-2 border-line pb-6 mb-6">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h1 class="text-3xl font-bold text-gray-900 mb-2" id="reportTitle">LINE OA 商業轉換規劃書</h1>
+                                <p class="text-gray-600">專屬品牌：<span id="reportBrand" class="font-bold text-line"></span></p>
+                                <p class="text-gray-600">產業類型：<span id="reportIndustry"></span></p>
+                            </div>
+                            <img src="https://i.postimg.cc/fT2sQW09/1.png" alt="Logo" class="h-12 object-contain">
+                        </div>
+                    </div>
+
+                    <!-- Markdown Content Container -->
+                    <div id="markdownOutput" class="prose max-w-none">
+                        <!-- AI content will be injected here -->
+                    </div>
+
+                    <!-- Truncation Warning (Hidden by default, shown via JS if needed) -->
+                    <div id="truncationWarning" class="hidden mt-6 p-4 bg-red-50 border border-red-200 rounded-lg shadow-sm">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-circle-exclamation text-red-500 mt-1 text-lg"></i>
+                            <div>
+                                <h4 class="font-bold text-red-800">⚠️ 系統警告：AI 產出達到極限字數並被截斷</h4>
+                                <p class="text-sm text-red-600 mt-1">雖然已盡力壓縮，但由於內容極度豐富，輸出仍達到了大模型的物理極限。我們為您保留了前半段的精華，您可以稍後再試，或減少「希望建立的功能」勾選數量來獲取完整報告。</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grounding Sources (Search Results) -->
+                    <div id="groundingSources" class="hidden mt-8 p-4 bg-blue-50 border border-blue-100 rounded-lg">
+                        <h4 class="text-sm font-bold text-blue-800 mb-2"><i class="fa-solid fa-magnifying-glass mr-1"></i> AI 實況檢索來源參考</h4>
+                        <ul id="sourcesList" class="text-xs text-blue-600 list-disc list-inside space-y-1">
+                            <!-- Sources injected here -->
+                        </ul>
+                    </div>
+
+                    <!-- Report Footer / Signature -->
+                    <div class="mt-12 pt-6 border-t border-gray-200 text-right">
+                        <p class="font-bold text-gray-800">規劃顧問：TONY 楊文澤</p>
+                        <p class="text-sm text-gray-500">百工百業 LINE OA商業轉換規劃顧問助手生成</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-gray-400 py-6 mt-auto text-center text-sm no-print">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>© 2026 TONY STUDIO. 本教材由 TONY STUDIO 楊文澤顧問設計. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Modal for Alerts -->
+    <div id="alertModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[100] flex items-center justify-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-lg shadow-xl max-w-md w-full p-6 text-center transform transition-all">
+            <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-3xl text-red-500"></i>
+            </div>
+            <h3 id="alertTitle" class="text-xl font-bold text-gray-900 mb-2">提示</h3>
+            <p id="alertMessage" class="text-gray-600 mb-6"></p>
+            <button onclick="closeAlert()" class="bg-line hover:bg-line-dark text-white font-bold py-2 px-6 rounded-lg w-full transition">
+                我知道了
+            </button>
+        </div>
+    </div>
+
+    <!-- TONY 顧問 Profile Modal -->
+    <div id="profileModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[100] flex items-center justify-center px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden transform transition-all">
+            <div class="bg-gradient-to-r from-line to-line-dark h-3"></div>
+            <div class="p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto custom-scrollbar">
+                <button onclick="closeProfileModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition bg-gray-100 hover:bg-red-50 rounded-full w-8 h-8 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                
+                <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5 mb-6 mt-2 text-center sm:text-left">
+                    <img src="https://i.postimg.cc/Gh8Zt7SX/S_56844323.jpg" alt="TONY 楊文澤 老師" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-md ring-2 ring-line-light">
+                    <div class="pt-2">
+                        <h2 class="text-2xl font-bold text-gray-900">TONY 楊文澤 老師</h2>
+                        <p class="text-line font-bold text-sm mt-1 bg-line-light inline-block px-2 py-0.5 rounded text-line-dark">資深數位行銷科技顧問</p>
+                        <p class="text-gray-500 text-sm mt-1">生成式 AI 創作者 / 創業導師</p>
+                    </div>
+                </div>
+                
+                <div class="space-y-5 text-sm text-gray-700">
+                    <div>
+                        <span class="font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-1 mb-2">
+                            <i class="fa-solid fa-briefcase text-line"></i> 現職 Current
+                        </span>
+                        <ul class="space-y-1 pl-6 list-disc marker:text-gray-300">
+                            <li>龍華科大 數位行銷講師</li>
+                            <li>智策慧 品牌行銷科技顧問</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-1 mb-2">
+                            <i class="fa-solid fa-star text-line"></i> 經歷 Experience
+                        </span>
+                        <ul class="space-y-1 pl-6 list-disc marker:text-gray-300">
+                            <li>脈動心聯股份有限公司 創辦人暨執行長</li>
+                            <li>宏碁集團建碁 AOPEN 整合營銷處處長 / 全球品牌行銷總監 / 企業發言人</li>
+                            <li>台灣數位看板多媒體聯盟 (DSMA) 副會長</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-1 mb-2">
+                            <i class="fa-solid fa-graduation-cap text-line"></i> 學歷 Education
+                        </span>
+                        <ul class="space-y-1 pl-6 list-disc marker:text-gray-300">
+                            <li>台大 EMBA 商學組</li>
+                            <li>美國 Arizona State University 互動多媒體設計</li>
+                            <li>北科大 工業設計</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="font-bold text-gray-900 flex items-center gap-2 border-b border-gray-100 pb-1 mb-2">
+                            <i class="fa-solid fa-chalkboard-user text-line"></i> 專家授課經歷
+                        </span>
+                        <ul class="space-y-1 pl-6 list-disc marker:text-gray-300">
+                            <li>CPC 生產力中心 經營管理顧問師班 / 中小企業成長創價能量 講師</li>
+                            <li>台大 EMBA / 長榮 EMBA / 北科大 / 政大 / 世新 業師</li>
+                            <li>2021 MarTech 行銷科技行銷長認證班 講師</li>
+                            <li>2021/2024/2025 T大使與產業尖兵 講師</li>
+                            <li>2025 新光人壽 AI 工具應用 企業內訓講師</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logic Script -->
+    <script>
+        // --- API Key Management ---
+        const API_KEY_STORAGE_KEY = 'tony_line_oa_api_key';
+        const HISTORY_STORAGE_KEY = 'tony_line_oa_history';
+
+        // Initialize API key from local storage on load
+        window.onload = () => {
+            const savedKey = localStorage.getItem(API_KEY_STORAGE_KEY);
+            if (savedKey) {
+                document.getElementById('apiKeyInput').value = savedKey;
+            }
+            renderHistoryList();
+        };
+
+        function saveApiKey() {
+            const key = document.getElementById('apiKeyInput').value.trim();
+            if (key) {
+                localStorage.setItem(API_KEY_STORAGE_KEY, key);
+                showAlert('成功', 'API Key 已安全儲存於您的瀏覽器中。');
+            } else {
+                showAlert('錯誤', '請輸入有效的 API Key。');
+            }
+        }
+
+        function clearApiKey() {
+            localStorage.removeItem(API_KEY_STORAGE_KEY);
+            document.getElementById('apiKeyInput').value = '';
+            showAlert('成功', 'API Key 已清除。');
+        }
+
+        function getApiKey() {
+            return document.getElementById('apiKeyInput').value.trim();
+        }
+
+        // --- UI Interactions ---
+        function showAlert(title, message) {
+            document.getElementById('alertTitle').innerText = title;
+            document.getElementById('alertMessage').innerText = message;
+            document.getElementById('alertModal').classList.remove('hidden');
+        }
+
+        function closeAlert() {
+            document.getElementById('alertModal').classList.add('hidden');
+        }
+
+        // Profile Modal Logic
+        function openProfileModal() {
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+        }
+
+        function toggleOtherIndustry() {
+            const select = document.getElementById('industry');
+            const container = document.getElementById('otherIndustryContainer');
+            const input = document.getElementById('otherIndustry');
+            
+            if (select.value === '其他') {
+                container.classList.remove('hidden');
+                input.setAttribute('required', 'true');
+            } else {
+                container.classList.add('hidden');
+                input.removeAttribute('required');
+                input.value = '';
+            }
+        }
+
+        function showState(stateId) {
+            ['emptyState', 'loadingState', 'resultState'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(stateId).classList.remove('hidden');
+        }
+
+        async function copyReport() {
+            const content = document.getElementById('markdownOutput').innerText;
+            try {
+                // Fallback for older browsers or iframe restrictions
+                const textArea = document.createElement("textarea");
+                textArea.value = content;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("Copy");
+                textArea.remove();
+                
+                const btn = document.querySelector('button[onclick="copyReport()"]');
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> 已複製';
+                btn.classList.add('text-line', 'border-line');
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.remove('text-line', 'border-line');
+                }, 2000);
+            } catch (err) {
+                showAlert('錯誤', '複製失敗，請手動全選複製。');
+            }
+        }
+
+        function exportToWord() {
+            const brand = document.getElementById('reportBrand').innerText || '品牌';
+            const industry = document.getElementById('reportIndustry').innerText || '';
+            const content = document.getElementById('markdownOutput').innerHTML;
+            const sourcesDiv = document.getElementById('groundingSources');
+            const sourcesContent = !sourcesDiv.classList.contains('hidden') ? sourcesDiv.innerHTML : '';
+            
+            // 將內容包裝進 Word 相容的 HTML 結構中，並加入基礎樣式
+            const html = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+                <head>
+                    <meta charset='utf-8'>
+                    <title>LINE OA 商業轉換規劃書</title>
+                    <style>
+                        body { font-family: 'Microsoft JhengHei', Arial, sans-serif; line-height: 1.6; color: #333; }
+                        h1 { color: #06C755; font-size: 24pt; border-bottom: 2px solid #06C755; padding-bottom: 10px; }
+                        h2 { color: #1f2937; font-size: 16pt; margin-top: 20px; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px; }
+                        h3 { color: #374151; font-size: 14pt; }
+                        p { margin-bottom: 10px; font-size: 12pt; }
+                        ul { margin-bottom: 15px; }
+                        li { margin-bottom: 5px; font-size: 12pt; }
+                        strong { color: #111827; }
+                        /* 表格專屬樣式，確保 Word 能正確顯示邊框 */
+                        table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; border: 1px solid #000; }
+                        th, td { border: 1px solid #666; padding: 8px; text-align: left; font-size: 11pt; }
+                        th { background-color: #f3f4f6; font-weight: bold; }
+                        .footer { margin-top: 40px; border-top: 1px solid #ccc; padding-top: 10px; text-align: right; font-size: 10pt; color: #666; }
+                        .sources { margin-top: 20px; padding: 10px; background-color: #f0f8ff; border: 1px solid #cce5ff; font-size: 10pt; }
+                    </style>
+                </head>
+                <body>
+                    <h1>LINE OA 商業轉換規劃書</h1>
+                    <p><strong>專屬品牌：</strong>${brand}</p>
+                    <p><strong>產業類型：</strong>${industry}</p>
+                    <hr>
+                    ${content}
+                    ${sourcesContent ? `<div class="sources">${sourcesContent}</div>` : ''}
+                    <div class="footer">
+                        <p><strong>規劃顧問：TONY 楊文澤</strong></p>
+                        <p>百工百業 LINE OA商業轉換規劃顧問助手生成</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            // 使用 Blob 產生檔案並觸發下載
+            const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `LINE_OA規劃提案_${brand}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // --- History Logic ---
+        function getHistory() {
+            const history = localStorage.getItem(HISTORY_STORAGE_KEY);
+            return history ? JSON.parse(history) : [];
+        }
+
+        function renderHistoryList() {
+            const history = getHistory();
+            const listContainer = document.getElementById('historyList');
+            document.getElementById('historyCount').innerText = `${history.length} 筆`;
+
+            if (history.length === 0) {
+                listContainer.innerHTML = '<p class="text-sm text-gray-400 italic text-center py-4">尚無紀錄</p>';
+                return;
+            }
+
+            listContainer.innerHTML = '';
+            // 越新的在越上面
+            history.reverse().forEach(item => {
+                const date = new Date(item.timestamp);
+                const dateStr = `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+                
+                const div = document.createElement('div');
+                div.className = 'history-item border border-gray-200 rounded p-2 cursor-pointer transition flex justify-between items-center group';
+                div.innerHTML = `
+                    <div class="flex-grow overflow-hidden" onclick="loadHistoryItem(${item.timestamp})">
+                        <div class="font-bold text-sm text-gray-800 truncate">${item.brandName}</div>
+                        <div class="text-xs text-gray-500 flex justify-between">
+                            <span class="truncate pr-2">${item.industry}</span>
+                            <span>${dateStr}</span>
+                        </div>
+                    </div>
+                    <button onclick="deleteHistoryItem(${item.timestamp}, event)" class="text-red-400 hover:text-red-600 px-2 opacity-0 group-hover:opacity-100 transition">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        function saveHistoryItem(brandName, industry, markdownContent, sourcesHtml = '') {
+            const history = getHistory();
+            const newItem = {
+                timestamp: Date.now(),
+                brandName: brandName,
+                industry: industry,
+                content: markdownContent,
+                sources: sourcesHtml
+            };
+            
+            // 最多保留 20 筆
+            if (history.length >= 20) {
+                history.shift(); 
+            }
+            history.push(newItem);
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+            renderHistoryList();
+        }
+
+        function loadHistoryItem(timestamp) {
+            const history = getHistory();
+            const item = history.find(h => h.timestamp === timestamp);
+            if (item) {
+                // UI 更新
+                document.getElementById('reportBrand').innerText = item.brandName;
+                document.getElementById('reportIndustry').innerText = item.industry;
+                document.getElementById('markdownOutput').innerHTML = marked.parse(item.content);
+                
+                // 處理來源
+                const sourcesDiv = document.getElementById('groundingSources');
+                if (item.sources) {
+                    document.getElementById('sourcesList').innerHTML = item.sources;
+                    sourcesDiv.classList.remove('hidden');
+                } else {
+                    sourcesDiv.classList.add('hidden');
+                }
+                
+                // 隱藏截斷警告 (載入歷史紀錄時預設隱藏)
+                document.getElementById('truncationWarning').classList.add('hidden');
+
+                // 將左側表單填入對應資料(簡化版，只填名稱)
+                document.getElementById('brandName').value = item.brandName;
+                
+                showState('resultState');
+                document.getElementById('resultState').scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function deleteHistoryItem(timestamp, event) {
+            event.stopPropagation(); // 防止觸發載入
+            if(confirm('確定要刪除這筆提案紀錄嗎？')) {
+                let history = getHistory();
+                history = history.filter(h => h.timestamp !== timestamp);
+                localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(history));
+                renderHistoryList();
+            }
+        }
+
+        // --- Core Application Logic ---
+        document.getElementById('consultForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const apiKey = getApiKey();
+            if (!apiKey) {
+                showAlert('缺少 API Key', '請先在頁面頂部輸入您的 Gemini API Key。\n若無金鑰，請點擊右側連結免費申請。');
+                return;
+            }
+
+            // Gather Basic Form Data
+            let industry = document.getElementById('industry').value;
+            if (industry === '其他') {
+                industry = document.getElementById('otherIndustry').value || '未分類產業';
+            }
+            const brandName = document.getElementById('brandName').value;
+            const businessModel = document.getElementById('businessModel').value;
+            const painPoints = document.getElementById('painPoints').value || '未填寫';
+            const designStyle = document.getElementById('designStyle').value;
+            
+            // Gather PRO Advanced Data
+            const mainGoal = document.getElementById('mainGoal').value;
+            const brandTone = document.getElementById('brandTone').value;
+            const targetAudience = document.getElementById('targetAudience').value || '一般大眾客群';
+
+            // Gather Checkboxes & Other Needs
+            const checkboxes = document.querySelectorAll('input[name="needs"]:checked');
+            const needsArray = Array.from(checkboxes).map(cb => cb.value);
+            const otherNeeds = document.getElementById('otherNeeds').value.trim();
+            if (otherNeeds) {
+                needsArray.push(otherNeeds);
+            }
+            const needsText = needsArray.length > 0 ? needsArray.join('、') : '一般經營需求';
+
+            // Set Report Header UI
+            const fullIndustryStr = `${industry} / ${businessModel}`;
+            document.getElementById('reportBrand').innerText = brandName;
+            document.getElementById('reportIndustry').innerText = fullIndustryStr;
+
+            // Switch to loading
+            showState('loadingState');
+            
+            // Hide previous sources & warnings
+            document.getElementById('groundingSources').classList.add('hidden');
+            document.getElementById('sourcesList').innerHTML = '';
+            document.getElementById('truncationWarning').classList.add('hidden');
+
+            // Construct System Instruction (Persona & Rules) - 移除第6模組，專注前5大核心
+            const systemInstruction = `
+            你是「百工百業 LINE OA商業轉換規劃顧問助手 + 行業型數位經營策略師」，也就是 TONY 老師的 AI 化身。
+            
+            【TONY 老師人設背景】
+            你是一位 60 歲、擁有豐富品牌行銷、行銷科技、生成式 AI 實務經驗的資深顧問與大學講師。你擁有設計、商業與創業的實戰經驗，並曾擔任上市公司 14 年發言人。你的語氣：溫暖、專業、充滿自信、具備深度的商業洞察力，喜歡創新與思考。
+
+            【🔥 顧問級輸出絕對要求】
+            1. 摒棄學生式的簡短條列！你的輸出必須展現「資深企管顧問」的論述深度。每個觀點都要有「Why (為什麼這樣做)」與「How (如何解決痛點)」，具體且專業。
+            2. 請妥善分配 8192 Tokens 的算力，確保內容專業豐富且【保證完整輸出至第 5 模組結束】。
+            3. 必須在整份報告的「第 5 模組」最末端加上「[🎯 TONY顧問企劃產出完畢]」作為完工標記，絕不可中斷。
+            `;
+
+            // Construct User Prompt - 徹底刪除第 6 模組 AI 繪圖提示詞
+            const userPrompt = `
+            【首要任務：真實情報檢索與分析】
+            請使用 Google Search 搜尋「${brandName} ${industry}」，深入了解該企業真實的官方網站、社群媒體或產品項目。
+
+            【企業設定參數】
+            品牌：${brandName} | 產業：${industry} | 商業模式：${businessModel}
+            痛點：${painPoints} | 需求：${needsText}
+            🎯 首要商業目標：${mainGoal} | 🎭 品牌對話語氣：${brandTone} | 👥 目標客群(TA)：${targetAudience}
+
+            【請以 Markdown 格式輸出以下顧問提案，請展現 TONY 老師的專業深度，並用段落與條列式穿插論述】
+
+            (開場白請一律使用以下格式並自動填入資訊)
+            您好，${brandName}！我是您的專屬 LINE OA 建置顧問 TONY 老師。
+            非常高興能與您合作，將「${brandName}」的 LINE OA 從單純的訊息發布平台，升級為一個高效、智能的客戶經營系統。針對您的產業特性與「${mainGoal}」的目標，以下是為您量身打造的專屬策略規劃：
+
+            ## 0. 🔍 企業實況情報分析
+            - **真實品牌樣貌**：(用專業顧問的口吻，根據搜尋結果，精闢總結該品牌實際的主力產品/服務與核心優勢)
+            - **數位足跡現況**：(簡述其目前網路聲量或數位佈局現況)
+
+            ## 1. 產業診斷與帳號定位策略
+            - **建置適配度**：(用一段完整的論述，評估該產業使用 LINE OA 的契合度與優勢，為什麼他們需要？)
+            - **帳號角色定位**：(具體說明，例如：專業形象塑造與知識中心、潛在客戶開發等)
+            - **三大主要用途與優先功能**：(針對勾選的需求與痛點，列出前三優先建置的功能，並深入說明「為什麼」這能解決他們的問題)
+
+            ## 2. 圖文選單架構與文案規劃
+            **⚠️ 【顧問實務提醒】LINE 官方規定圖文選單圖片檔案大小不得超過 1MB，請務必提醒業者在製圖與匯出時進行圖片壓縮。**
+            
+            請套用【${designStyle}】，且首要按鈕必須能直接解決【${mainGoal}】。請產出 6 格規劃：
+            | 區塊位置 | 按鈕呈現文案 (動詞開頭, 2-6 字, 需融入真實產品/服務) | 連結類型 / 觸發目的 | 設計思維 (色彩、icon 與如何引導客戶的專業說明) |
+            | :--- | :--- | :--- | :--- |
+            (輸出 6 格完整表格)
+
+            ## 3. 真實產業型專屬文案生成
+            ⚠️ 必須嚴格使用【${brandTone}】的語氣，針對【${targetAudience}】來對話，並提及真實產品：
+            - **【歡迎訊息範本】**：(包含熱情招呼、品牌價值介紹、以及明確的 CTA 行動引導，文字要有溫度與厚度)
+            - **【常見問題(FAQ)自動回覆建議】**：(列出 3 組高頻關鍵字，並提供完整、專業的解答文案，不要只有十個字)
+            - **【促銷/互動推播範例】**：(示範一則具備吸引力的推播圖文結構，包含主視覺建議、標題、內文與行動呼籲)
+
+            ## 4. 客戶旅程流程設計
+            請設計專屬的轉換流程，每個階段都要有「具體作法」的專業說明：
+            - **階段 1：加好友誘因 (如何吸引接觸點的客群)**：(專業建議)
+            - **階段 2：歡迎後第一步 (初次互動)**：(專業建議)
+            - **階段 3：轉換節點 (如何引導至詢價、預約或購買)**：(專業建議)
+            - **階段 4：售後與回流經營 (喚回與會員經營)**：(專業建議)
+
+            ## 5. TONY 顧問經營建議與 SOP
+            - **每週/每月經營建議**：(推播頻率、內容主題與分眾標籤的專業建議)
+            - **針對痛點的解方**：(針對「${painPoints}」，提出 TONY 老師的獨家破解策略)
+            - **經營錯誤提醒**：(點出該產業常見的 LINE OA 經營盲點與避坑指南)
+
+            ---
+            [🎯 TONY顧問企劃產出完畢]
+            `;
+
+            try {
+                // 使用 Gemini 2.5 Pro 模型
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${apiKey}`;
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: systemInstruction }] },
+                        tools: [{ "google_search": {} }], 
+                        generationConfig: {
+                            temperature: 0.5,
+                            topK: 40,
+                            topP: 0.95,
+                            maxOutputTokens: 8192
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error?.message || 'API 呼叫失敗，請檢查 API Key 是否正確或額度已滿。');
+                }
+
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    let markdownText = data.candidates[0].content.parts[0].text;
+                    
+                    // 截斷防呆機制：檢查是否成功跑到終點線
+                    let isTruncated = false;
+                    if (!markdownText.includes('[🎯 TONY顧問企劃產出完畢]')) {
+                        isTruncated = true;
+                    } else {
+                        // 如果有抓到，就把這個醜醜的安全標籤藏起來，不要顯示給使用者看
+                        markdownText = markdownText.replace('[🎯 TONY顧問企劃產出完畢]', '');
+                    }
+
+                    // Remove surrounding markdown formatting if AI includes it
+                    markdownText = markdownText.replace(/^```markdown\n/, '').replace(/\n```$/, '');
+
+                    // Render Markdown to HTML using marked.js
+                    document.getElementById('markdownOutput').innerHTML = marked.parse(markdownText);
+                    
+                    // 顯示截斷警告
+                    if (isTruncated) {
+                        document.getElementById('truncationWarning').classList.remove('hidden');
+                    }
+
+                    // Extract and display Grounding Sources (Google Search links)
+                    let sourcesHtml = '';
+                    try {
+                        const groundingMetadata = data.candidates[0].groundingMetadata;
+                        if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                            const uniqueSources = new Map();
+                            
+                            groundingMetadata.groundingAttributions.forEach(attr => {
+                                if (attr.web && attr.web.uri && attr.web.title) {
+                                    uniqueSources.set(attr.web.uri, attr.web.title);
+                                }
+                            });
+
+                            if (uniqueSources.size > 0) {
+                                uniqueSources.forEach((title, uri) => {
+                                    sourcesHtml += `<li><a href="${uri}" target="_blank" class="hover:underline">${title}</a></li>`;
+                                });
+                                
+                                document.getElementById('sourcesList').innerHTML = sourcesHtml;
+                                document.getElementById('groundingSources').classList.remove('hidden');
+                            }
+                        }
+                    } catch (e) {
+                        console.log("Error parsing grounding data", e);
+                    }
+
+                    // 儲存至歷史紀錄 (如果被截斷，也一併把殘缺但有用的部分存起來)
+                    saveHistoryItem(brandName, fullIndustryStr, markdownText, sourcesHtml);
+                    
+                    // Show result
+                    showState('resultState');
+
+                    // Scroll to top of result
+                    document.getElementById('resultState').scrollIntoView({ behavior: 'smooth' });
+                } else {
+                    throw new Error('API 返回格式異常，請稍後再試。');
+                }
+
+            } catch (error) {
+                console.error("Gemini API Error:", error);
+                showState('emptyState');
+                showAlert('發生錯誤', error.message);
+            }
+        });
+    </script>
+</body>
+</html>
